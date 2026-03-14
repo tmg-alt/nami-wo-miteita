@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>波をみていた - prototype</title>
+  <style>
+    :root{
+      --bg:#f7f5f2;
+      --card:rgba(255,255,255,.78);
+      --text:#5f5a55;
+      --muted:#8d877f;
+      --line:rgba(120,110,100,.14);
+      --button:#f3f0ec;
+      --button-hover:#ebe6df;
+      --accent:#6d6862;
+      --shadow:0 10px 35px rgba(120,110,100,.08);
+      --radius:28px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .screen{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      position:relative;
+      overflow:hidden;
+    }
+    .wrap{
+      width:min(100%, 760px);
+      margin:0 auto;
+      text-align:center;
+      position:relative;
+      z-index:2;
+    }
+    .eyebrow{
+      font-size:12px;
+      letter-spacing:.24em;
+      color:#a5a09a;
+      margin-bottom:10px;
+    }
+    h1{
+      font-weight:300;
+      font-size:clamp(32px,6vw,52px);
+      margin:0;
+      letter-spacing:.05em;
+    }
+    p.lead{
+      max-width:34em;
+      margin:18px auto 0;
+      font-size:15px;
+      line-height:1.9;
+      color:var(--muted);
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 16px;
+      border-radius:999px;
+      background:rgba(255,255,255,.75);
+      border:1px solid var(--line);
+      box-shadow: var(--shadow);
+      font-size:14px;
+      margin:18px 0 26px;
+    }
+    .sea-card{
+      width:min(100%, 360px);
+      aspect-ratio:4/3;
+      margin:0 auto 26px;
+      border-radius:32px;
+      overflow:hidden;
+      box-shadow:0 18px 40px rgba(120,110,100,.14);
+      border:1px solid rgba(255,255,255,.7);
+      background:#fff;
+    }
+    .sea{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      padding:22px;
+      backdrop-filter: blur(10px);
+      text-align:left;
+    }
+    .label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:14px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+    }
+    button{
+      border:none;
+      border-radius:22px;
+      padding:16px 14px;
+      background:var(--button);
+      color:var(--text);
+      font-size:16px;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+    button:hover{ background:var(--button-hover); }
+    button.primary{
+      background:var(--accent);
+      color:#fff;
+    }
+    .toggle-row{
+      margin-top:16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      background:#f5f2ee;
+      border-radius:22px;
+      padding:14px 16px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .small-btn{
+      padding:8px 14px;
+      border-radius:999px;
+      font-size:13px;
+    }
+    .history{
+      margin-top:20px;
+      display:grid;
+      gap:10px;
+      text-align:left;
+    }
+    .history-item{
+      background:rgba(255,255,255,.72);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:12px 14px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      font-size:14px;
+    }
+    .history-left{ display:flex; gap:10px; align-items:center; }
+    .badge{
+      background:#f1eeea;
+      color:#726c64;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .room-bg{
+      position:absolute;
+      inset:0;
+      background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80');
+      background-size:cover;
+      background-position:center;
+      filter: blur(18px) saturate(.9) brightness(1.05);
+      transform: scale(1.08);
+      z-index:0;
+    }
+    .room-overlay{
+      position:absolute;
+      inset:0;
+      background:rgba(255,255,255,.48);
+      z-index:1;
+    }
+    .room-card{
+      background:rgba(255,255,255,.60);
+    }
+    .timer{
+      font-size:clamp(42px,10vw,76px);
+      font-weight:300;
+      text-align:center;
+      margin:8px 0 10px;
+      letter-spacing:.04em;
+    }
+    .progress{
+      height:8px;
+      width:100%;
+      background:#ddd7d0;
+      border-radius:999px;
+      overflow:hidden;
+      margin:12px 0 20px;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background:#8a837b;
+      transition:width 1s linear;
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+    .footer-row{
+      margin-top:18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      background:rgba(255,255,255,.46);
+      border-radius:22px;
+      padding:14px 16px;
+      font-size:14px;
+      color:var(--muted);
+    }
+    .center{ text-align:center; }
+    .hidden{ display:none !important; }
+    @media (max-width:640px){
+      .grid,.grid2{ grid-template-columns:1fr; }
+      .card{ padding:18px; }
+      .footer-row,.toggle-row,.history-item{ flex-direction:column; align-items:flex-start; }
+      .history-item{ gap:8px; }
+    }
+  </style>
+</head>
+<body>
+  <section id="home" class="screen">
+    <div class="wrap">
+      <div class="eyebrow">静かな同席のための場所</div>
+      <h1>波をみていた</h1>
+      <p class="lead">だれかがいる気配だけを、そっと感じる。<br>話さなくていい、映らなくていい、ただ座るためだけの波打ち際。</p>
+      <div class="pill">いま <span id="countHome">3</span> 人がいます</div>
+
+      <div class="sea-card">
+        <img class="sea" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80" alt="淡い海" />
+      </div>
+
+      <div class="card">
+        <div class="label">座る時間を選ぶ</div>
+        <div class="grid">
+          <button onclick="enterRoom(25)">25分</button>
+          <button onclick="enterRoom(30)">30分</button>
+          <button onclick="enterRoom(45)">45分</button>
+        </div>
+        <div class="toggle-row">
+          <span>終了時にやさしい音</span>
+          <button id="bellToggle" class="small-btn primary" onclick="toggleBell()">ON</button>
+        </div>
+      </div>
+
+      <div id="history" class="history hidden"></div>
+    </div>
+  </section>
+
+  <section id="room" class="screen hidden">
+    <div class="room-bg"></div>
+    <div class="room-overlay"></div>
+    <div class="wrap">
+      <div class="pill">いま <span id="countRoom">4</span> 人がおなじ浜辺にいます</div>
+      <div class="card room-card">
+        <div class="eyebrow center" style="margin-bottom:0;">入室中</div>
+        <div id="timer" class="timer">30:00</div>
+        <div class="progress"><div id="bar" class="bar"></div></div>
+
+        <div class="grid2">
+          <button onclick="checkIn('今から30分、座ります')">今から30分、座ります</button>
+          <button onclick="checkIn('ざわざわしています')">ざわざわしています</button>
+          <button onclick="checkIn('静かに戻りたいです')">静かに戻りたいです</button>
+          <button onclick="checkIn('さみしさがあります')">さみしさがあります</button>
+          <button onclick="checkIn('少しだけ座ります')">少しだけ座ります</button>
+          <button onclick="checkIn('今日はただ、ここにいます')">今日はただ、ここにいます</button>
+        </div>
+
+        <div class="footer-row">
+          <span id="durationLabel">30分の静かな海</span>
+          <button class="small-btn" onclick="leaveRoom()">いったん出る</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="done" class="screen hidden">
+    <div class="wrap">
+      <div class="card center">
+        <div class="eyebrow">おつかれさまでした</div>
+        <h1 style="font-size:clamp(28px,6vw,42px);">時間になりました</h1>
+        <p class="lead">最後にひとことだけ置いて、静かに戻れます。</p>
+        <div class="grid2" style="margin-top:20px;">
+          <button onclick="checkOut('終わりました')">終わりました</button>
+          <button onclick="checkOut('少し落ち着きました')">少し落ち着きました</button>
+          <button onclick="checkOut('今日はここまで')">今日はここまで</button>
+          <button onclick="checkOut('静かに戻れました')">静かに戻れました</button>
+          <button onclick="checkOut('また来ます')">また来ます</button>
+        </div>
+        <div style="margin-top:18px;">
+          <button class="small-btn" onclick="goHome()">ホームへ戻る</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script>
+  let currentCount = Math.floor(Math.random() * 4) + 2;
+  let selectedMinutes = 30;
+  let timeLeft = 30 * 60;
+  let total = 30 * 60;
+  let timerId = null;
+  let bellOn = true;
+  let endAt = null;
+  let finished = false;
+  const history = [];
+  let fakePresenceId = null;
+
+  function startFakePresence(){
+    clearInterval(fakePresenceId);
+    fakePresenceId = setInterval(() => {
+      const roll = Math.random();
+      let delta = 0;
+      if (roll > 0.62) delta = 1;
+      else if (roll < 0.28) delta = -1;
+      const next = currentCount + delta;
+      currentCount = Math.max(2, Math.min(6, next));
+      renderCount();
+    }, 7000);
+  }
+
+  function show(id){
+    document.getElementById('home').classList.add('hidden');
+    document.getElementById('room').classList.add('hidden');
+    document.getElementById('done').classList.add('hidden');
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function renderCount(){
+    document.getElementById('countHome').textContent = currentCount;
+    document.getElementById('countRoom').textContent = currentCount;
+  }
+
+  function formatTime(sec){
+    const safe = Math.max(0, sec);
+    const m = String(Math.floor(safe/60)).padStart(2,'0');
+    const s = String(safe%60).padStart(2,'0');
+    return `${m}:${s}`;
+  }
+
+  function updateTimer(){
+    document.getElementById('timer').textContent = formatTime(timeLeft);
+    const progress = ((total - timeLeft) / total) * 100;
+    document.getElementById('bar').style.width = Math.max(0, Math.min(100, progress)) + '%';
+  }
+
+  function playBell(){
+    if(!bellOn) return;
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      function tone(freq,start,duration,gainValue){
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      }
+      tone(523.25, now, 0.5, 0.05);
+      tone(659.25, now + 0.18, 0.7, 0.04);
+    }catch(e){}
+  }
+
+  function finishSession(){
+    if(finished) return;
+    finished = true;
+    clearInterval(timerId);
+    timeLeft = 0;
+    updateTimer();
+    playBell();
+    show('done');
+  }
+
+  function tick(){
+    if(endAt === null) return;
+    const remainingMs = endAt - Date.now();
+    timeLeft = Math.ceil(remainingMs / 1000);
+    if(timeLeft <= 0){
+      finishSession();
+      return;
+    }
+    updateTimer();
+  }
+
+  function enterRoom(mins){
+    selectedMinutes = mins;
+    total = mins * 60;
+    timeLeft = total;
+    endAt = Date.now() + total * 1000;
+    finished = false;
+    currentCount += 1;
+    renderCount();
+    document.getElementById('durationLabel').textContent = `${mins}分の静かな海`;
+    updateTimer();
+    show('room');
+    clearInterval(timerId);
+    timerId = setInterval(tick, 1000);
+  }
+
+  function leaveRoom(){
+    clearInterval(timerId);
+    endAt = null;
+    finished = false;
+    currentCount = Math.max(1, currentCount - 1);
+    renderCount();
+    show('home');
+  }
+
+  function toggleBell(){
+    bellOn = !bellOn;
+    const b = document.getElementById('bellToggle');
+    b.textContent = bellOn ? 'ON' : 'OFF';
+    b.classList.toggle('primary', bellOn);
+  }
+
+  function pushHistory(type,text){
+    const now = new Date();
+    const stamp = now.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+    history.unshift({type,text,time:stamp});
+    if(history.length > 8) history.pop();
+    const wrap = document.getElementById('history');
+    wrap.innerHTML = history.map(item => `
+      <div class="history-item">
+        <div class="history-left">
+          <span class="badge">${item.type}</span>
+          <span>${item.text}</span>
+        </div>
+        <span style="color:#aaa29a;font-size:12px;">${item.time}</span>
+      </div>
+    `).join('');
+    wrap.classList.toggle('hidden', history.length === 0);
+  }
+
+  function checkIn(text){
+    pushHistory('入室', text);
+  }
+
+  function checkOut(text){
+    currentCount = Math.max(1, currentCount - 1);
+    renderCount();
+    pushHistory('退室', text);
+    endAt = null;
+    finished = false;
+    show('home');
+  }
+
+  function goHome(){
+    currentCount = Math.max(1, currentCount - 1);
+    renderCount();
+    endAt = null;
+    finished = false;
+    show('home');
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && endAt !== null && !finished) {
+      tick();
+    }
+  });
+
+  window.addEventListener('focus', () => {
+    if (endAt !== null && !finished) {
+      tick();
+    }
+  });
+
+  renderCount();
+  updateTimer();
+  startFakePresence();
+</script>
+</body>
+</html>
